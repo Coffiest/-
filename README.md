@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LogicVoice
 
-## Getting Started
+話した声をその場で文字にするWebアプリ。Next.js、Firebase(ログインと保存)、Stripe(500円の買い切り)で動く。
 
-First, run the development server:
+## 手元で動かす
+
+Node.js 24が必要。
 
 ```bash
+npm install
+cp .env.local.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 公開前に必要な設定
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+順番を守る。先にルールやコードだけを公開すると、保存ができなくなる。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Firebase Console > プロジェクトの設定 > サービスアカウント で秘密鍵を作り、JSONの中身をVercelの環境変数 `FIREBASE_SERVICE_ACCOUNT` に入れる。
+2. Stripeでwebhookを作る。宛先は `https://<ドメイン>/api/stripe/webhook`、イベントは `checkout.session.completed`。署名の秘密を `STRIPE_WEBHOOK_SECRET` に、秘密鍵を `STRIPE_SECRET_KEY` に入れる。
+3. 特定商取引法の表記 `SELLER_NAME` `SELLER_ADDRESS` `SELLER_PHONE` `SELLER_EMAIL` を入れる。4つがそろうまで購入は受け付けない。
+4. Vercelへ公開し、保存ができることを確かめる。
+5. `firestore.rules` をFirebaseに反映する(`npx firebase-tools@14 deploy --only firestore:rules --project <プロジェクトID>`)。この手順は省かない。
+6. Firebase Console > Authentication の承認済みドメインに公開先を加える。
 
-## Learn More
+## 検査
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run test:emulator
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`test:emulator` は模擬のFirebaseで権限と課金を確かめる。Java 11以上が必要。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 仕組みの約束
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 保存、支払いの反映、アカウント削除はサーバー(`src/app/api`)だけが行う。ブラウザは読み取りと記録の削除だけができる。
+- 音声認識はブラウザの機能を使うため、対応ブラウザはChromeとEdgeが中心。

@@ -2,6 +2,91 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply text-gray-900;
+:root {
+  color-scheme: light;
+  --canvas: 243 246 247;
+  --surface: 255 255 255;
+  --ink: 22 38 46;
+  --muted: 79 97 107;
+  --line: 214 222 226;
+  --control: 122 139 148;
+  --accent: 11 110 105;
+  --on-accent: 255 255 255;
+  --accent-soft: 221 241 239;
+  --danger: 184 40 40;
+  --on-danger: 255 255 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --canvas: 13 20 24;
+    --surface: 23 33 39;
+    --ink: 233 239 241;
+    --muted: 160 178 187;
+    --line: 45 59 67;
+    --control: 108 127 137;
+    --accent: 90 208 201;
+    --on-accent: 6 32 30;
+    --accent-soft: 21 55 56;
+    --danger: 255 134 126;
+    --on-danger: 48 6 4;
+  }
+}
+
+@layer base {
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas text-body text-ink;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+  :focus-visible {
+    outline: 3px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control px-6 text-body font-semibold transition-opacity active:opacity-70 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .button-primary {
+    @apply button bg-accent text-on-accent;
+  }
+  .button-secondary {
+    @apply button border border-control bg-surface text-ink;
+  }
+  .button-danger {
+    @apply button bg-danger text-on-danger;
+  }
+  .text-link {
+    @apply inline-flex min-h-[44px] items-center text-accent underline underline-offset-4;
+  }
+  .icon-button {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40;
+  }
+  .field {
+    @apply min-h-[48px] w-full rounded-control border border-control bg-surface px-4 text-body text-ink placeholder:text-muted;
+  }
+  .card {
+    @apply rounded-card border border-line bg-surface;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,12 +1,13 @@
-export const dynamic = "force-dynamic";
+import type { Metadata } from "next";
+import History from "@/components/History";
 
-import TranscriptionHistory from "@/components/TranscriptionHistory";
+export const metadata: Metadata = { title: "履歴" };
 
 export default function HistoryPage() {
   return (
-    <div>
-      <h2 className="text-xl font-bold text-gray-800 mb-6">文字起こし履歴</h2>
-      <TranscriptionHistory />
-    </div>
+    <>
+      <h1 className="mb-4 text-large font-bold">履歴</h1>
+      <History />
+    </>
   );
 }

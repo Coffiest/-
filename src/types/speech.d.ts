@@ -41,6 +41,6 @@ declare class SpeechRecognition extends EventTarget {
 }
 
 interface Window {
-  SpeechRecognition: typeof SpeechRecognition;
+  SpeechRecognition?: typeof SpeechRecognition;
   webkitSpeechRecognition: typeof SpeechRecognition;
 }

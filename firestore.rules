@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// 書き込みは原則サーバー(Admin SDK)だけが行う。
+// 支払い状態や保存回数を利用者のブラウザから変えられないようにするため。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list, write: if false;
+
+      match /transcriptions/{transcriptionId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
